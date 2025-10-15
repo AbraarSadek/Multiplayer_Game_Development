@@ -59,4 +59,14 @@ public:
 	FORCEINLINE USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
+	void UpdateCharacterStats(int32 CharacterLevel);
+
+	FORCEINLINE FUS_CharacterStats* GetCharacterStats() const { return CharacterStats; }
+
+private:
+	
+	UPROPERTY(EditAnywhere, BlueprintReadonly, Category = "Character Data", meta = (AllowPrivateAccess = "true")) class UDataTable* CharacterDataTable;
+	class UDataTable* CharacterDataTable;
+	struct FUS_CharacterStats* CharacterStats;
+
 };
