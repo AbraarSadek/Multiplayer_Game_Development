@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Engine/DataTable.h"
+#include "FUS_CharacterStats.h"
 #include "US_Character.generated.h"
 
 UCLASS()
@@ -47,6 +49,10 @@ protected:
 	void SprintEnd(const FInputActionValue& Value);
 	void Interact(const FInputActionValue& Value);
 
+	//Lab 6
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Stats")
+	FUS_CharacterStats CharacterStats;
+
 
 public:	
 	// Called every frame
@@ -58,5 +64,20 @@ public:
 	//Getters
 	FORCEINLINE USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+	//Lab 6
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
+	UDataTable* CharacterDataTable;
+
+	/** Updates stats based on level */
+	UFUNCTION(BlueprintCallable, Category = "Stats")
+	void UpdateCharacterStats(int32 CharacterLevel);
+
+	FORCEINLINE FUS_CharacterStats* GetCharacterStats() { return &CharacterStats; }
+
+	/* Getter helper (optional for Blueprint access)
+	UFUNCTION(BlueprintPure, Category = "Stats")
+	FORCEINLINE FUS_CharacterStats* GetCharacterStats() const { return CharacterStats; } */
 
 };

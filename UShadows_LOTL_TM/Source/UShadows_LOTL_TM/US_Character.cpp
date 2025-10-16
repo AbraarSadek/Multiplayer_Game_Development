@@ -6,12 +6,16 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+
 // Inputs
 #include "Components/InputComponent.h"
 #include "GameFramework/Controller.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 
+//Lab 6
+#include "FUS_CharacterStats.h"
+#include "Engine/DataTable.h"
 
 // Sets default values
 AUS_Character::AUS_Character()
@@ -62,6 +66,9 @@ void AUS_Character::BeginPlay()
 			Subsystem->AddMappingContext(DefaultMappingContext, 0);
 		}
 	}
+
+	//Lab 6
+	UpdateCharacterStats(1);
 
 }
 
@@ -124,16 +131,49 @@ void AUS_Character::SprintStart(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(2, 5.f, FColor::Blue, TEXT("SprintStart"));
 
-	GetCharacterMovement()->MaxWalkSpeed = 3000.f;
+	//GetCharacterMovement()->MaxWalkSpeed = 3000.f;
+
+	//Lab 6
+	if (GetCharacterStats()) {
+		GetCharacterMovement()->MaxWalkSpeed = GetCharacterStats()->SprintSpeed;
+	}
+
 }
 
 void AUS_Character::SprintEnd(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(2, 5.f, FColor::Blue, TEXT("SprintEnd"));
-	GetCharacterMovement()->MaxWalkSpeed = 500.f;
+	
+	//GetCharacterMovement()->MaxWalkSpeed = 500.f;
+
+	//Lab 6
+	if (GetCharacterStats()) {
+		GetCharacterMovement()->MaxWalkSpeed = GetCharacterStats()->WalkSpeed;
+	}
+
 }
 
 void AUS_Character::Interact(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(3, 5.f, FColor::Red, TEXT("Interact"));
+}
+
+//Lab 6
+void AUS_Character::UpdateCharacterStats(int32 CharacterLevel) {
+
+	if (CharacterDataTable) {
+
+		TArray<FUS_CharacterStats*> CharacterStatsRows;
+		CharacterDataTable->GetAllRows<FUS_CharacterStats>(TEXT("US_Character"), CharacterStatsRows);
+
+		if (CharacterStatsRows.Num() > 0) {
+
+			const auto NewCharacterLevel = FMath::Clamp(CharacterLevel, 1, CharacterStatsRows.Num());
+			CharacterStats = *CharacterStatsRows[NewCharacterLevel - 1];
+			GetCharacterMovement()->MaxWalkSpeed = CharacterStats.WalkSpeed;
+
+		}
+
+	}
+
 }
